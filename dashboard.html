@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yours Bank - Truth, Trust, Transparency (Admin View)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Minimalist color theme (centralized variables) - synced with login.html */
+        :root{
+            --bg: #ffffff;           /* page background */
+            --panel: #fafafa;        /* left panel / card background */
+            --muted: #6b7280;        /* muted text */
+            --accent: #111827;       /* primary accent (deep slate) */
+            --accent-2: #374151;     /* secondary accent */
+            --focus: #9ca3af;        /* focus ring subtle */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--panel); /* match login background */
+            color: var(--muted);
+        }
+
+        .main-container {
+            max-width: 1400px;
+        }
+
+        /* Keep an approachable banner but use the same accent colors */
+        .brand-dark-bg {
+            background-color: var(--accent);
+        }
+
+        .brand-accent-bg { background-color: var(--accent-2); }
+        .brand-accent-text { color: var(--accent); }
+
+        .top-nav { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); }
+
+        /* Style the link buttons */
+        .quick-link-btn {
+            background-color: white;
+            color: var(--accent);
+            transition: all 0.15s;
+            border: 1px solid rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        .quick-link-btn:hover { background-color: #f3f4f6; border-color: var(--accent-2); }
+        .quick-link-btn.active { border: 2px solid var(--accent); box-shadow: 0 0 6px rgba(17,24,39,0.08); }
+
+        /* Style the input focus using the brand color */
+        input:focus, textarea:focus {
+            border-color: var(--accent-2);
+            box-shadow: 0 0 0 3px rgba(156,163,175,0.25); /* subtle ring */
+            outline: none;
+        }
+
+        /* Primary button uses the same deep-slate accent as login.html */
+        .btn-login-primary{ background-color:var(--accent); color:#fff; transition: background .18s, transform .08s; }
+        .btn-login-primary:hover{ background-color:var(--accent-2); transform:translateY(-1px); }
+
+        .text-bank-accent { color: var(--accent-2); }
+        .left-panel-bg{ background: var(--panel); }
+
+        /* Navigation and utility link styles to map previous amber utilities to variables */
+        .nav-link { color: inherit; }
+        .nav-link:hover { color: var(--accent-2); }
+        .admin-btn { border: 1px solid rgba(55,65,81,0.06); color: var(--accent-2); }
+        .admin-btn:hover { background-color: rgba(55,65,81,0.04); }
+        .search-btn:hover { color: var(--accent-2); }
+        .accent-border { border-top-color: var(--accent-2); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col items-center justify-start">
+
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav w-full bg-white p-2 text-sm text-gray-700">
+        <div class="main-container mx-auto flex justify-between items-center px-4">
+            <div class="flex space-x-4 items-center">
+                <span class="font-bold text-xl text-black">Yours Bank</span>
+                <a href="#" class="nav-link hidden sm:inline">Personal</a>
+                <a href="#" class="nav-link hidden sm:inline">NRI</a>
+                <a href="#" class="nav-link">Business</a>
+                <a href="#" class="nav-link hidden md:inline">Resources</a>
+            </div>
+            <div class="flex space-x-4 items-center">
+                <p class="text-xs text-gray-500 hidden md:block">User: <span id="user-id">Loading...</span></p>
+                <button id="admin-button" class="admin-btn hidden md:inline px-3 py-1 rounded-full text-xs font-semibold">Admin</button>
+                <button id="logout-button" class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 hover:bg-gray-200">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dark Navy Banner Section -->
+    <header class="brand-dark-bg w-full py-8 md:py-12 shadow-lg">
+        <div class="main-container mx-auto px-4 md:flex md:space-x-8">
+
+            <!-- Left Column: Quick Links, Search, and Offers -->
+            <div class="md:w-1/2">
+                <h1 class="text-4xl font-extrabold text-white mb-4">Truth, Trust, Transparency</h1>
+                
+                <!-- Simulated Search Bar -->
+                <div class="relative mb-6">
+                    <!-- Note: The border-2 border-gray-700 from the old theme is kept dark for contrast inside the dark banner -->
+                    <input type="text" placeholder="Search for 'Loans', 'Deposit rates', etc." class="w-full p-3 rounded-lg border-2 border-gray-700 text-gray-700" />
+                    <button class="search-btn absolute right-0 top-0 mt-3 mr-4 text-gray-500">🔎</button>
+                </div>
+
+                <!-- Quick Link Buttons Grid (Mapped to core functions) -->
+                <div class="grid grid-cols-3 gap-3 md:gap-4 mb-8">
+                    <button data-action="check_balance" data-title="Check Account Balance" class="quick-link-btn p-3 rounded-xl h-16 text-sm">
+                        <span class="text-xl brand-accent-text mr-1">💳</span> Accounts
+                    </button>
+                    <button data-action="transfer" data-title="Transfer Funds" class="quick-link-btn p-3 rounded-xl h-16 text-sm">
+                        <span class="text-xl brand-accent-text mr-1">💸</span> Transfer
+                    </button>
+                    <button data-action="apply_loan" data-title="Apply for Loan" class="quick-link-btn p-3 rounded-xl h-16 text-sm">
+                        <span class="text-xl brand-accent-text mr-1">📝</span> Loans
+                    </button>
+                    <button data-action="deposit" data-title="Add Money (Deposit)" class="quick-link-btn p-3 rounded-xl h-16 text-sm">
+                        <span class="text-xl brand-accent-text mr-1">💰</span> Deposits
+                    </button>
+                    <button data-action="withdraw" data-title="Withdraw Funds" class="quick-link-btn p-3 rounded-xl h-16 text-sm">
+                        <span class="text-xl brand-accent-text mr-1">🏧</span> Withdraw
+                    </button>
+                    <button data-action="close_account" data-title="Close Account" class="quick-link-btn p-3 rounded-xl h-16 text-sm text-red-600">
+                        <span class="text-xl text-red-600 mr-1">🚪</span> Close A/C
+                    </button>
+                </div>
+
+                <!-- Simulated Offer Section -->
+                <div class="bg-gray-800 p-4 rounded-xl shadow-inner border border-gray-700 hidden md:block">
+                    <h4 class="font-bold text-lg text-white mb-2">Exclusive Offer!</h4>
+                    <p class="text-gray-300 text-sm">Get 5% cashback on all utility bill payments this month when you transact using Yours Mobile App.</p>
+                    <button class="mt-3 btn-login-primary text-white px-4 py-2 rounded-full text-sm font-semibold transition">Apply Now</button>
+                </div>
+            </div>
+
+            <!-- Right Column: Simulated RBI Ombudsman Scheme -->
+            <div class="md:w-1/2 mt-8 md:mt-0 text-white">
+                <div class="bg-white bg-opacity-10 p-4 rounded-xl shadow-xl border border-gray-700">
+                    <p class="text-lg font-bold mb-2">Reserve Bank - Integrated Ombudsman Scheme</p>
+                    <div class="bg-white text-gray-800 p-3 rounded-lg mt-2">
+                        <p class="text-sm font-medium">Single window for resolution of complaints against RBI regulated entities.</p>
+                        <ul class="text-xs list-disc list-inside mt-2 text-gray-600">
+                            <li>Lodge complaints online at the official portal.</li>
+                            <li>Track the status with your Complaint Management System (CMS) ID.</li>
+                        </ul>
+                    </div>
+                    <button class="mt-4 bg-white brand-accent-text font-semibold px-4 py-2 rounded-full text-sm hover:bg-gray-200 transition">
+                        Know More
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Form/Action Display Area (Below the Banner) -->
+    <div class="w-full main-container p-6 md:p-10">
+        
+        <!-- Message Area -->
+        <div id="message-area" class="mb-6 hidden p-4 text-sm rounded-lg shadow-md" role="alert"></div>
+
+        <h2 id="action-area-title" class="text-2xl font-semibold text-gray-800 mb-6 hidden brand-accent-text"></h2>
+
+        <!-- Action Form Container (Dynamically displayed based on link click) -->
+    <div id="action-form-container" class="bg-white p-6 md:p-8 rounded-xl shadow-xl border-t-4 accent-border hidden">
+            
+            <!-- Forms for each action -->
+            
+            <!-- Deposit/Add Money Form -->
+            <div id="deposit_form" class="action-form hidden">
+                <form onsubmit="handleDeposit(event)">
+                    <label for="deposit-amount" class="block text-sm font-medium text-gray-700 mb-1">Deposit Amount (₹)</label>
+                    <input type="number" id="deposit-amount" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm" placeholder="e.g., 50000.00" min="1" step="0.01" required>
+                    <button type="submit" class="mt-4 w-full md:w-auto px-6 py-3 btn-login-primary text-white font-medium rounded-full transition duration-150">
+                        Confirm Deposit
+                    </button>
+                </form>
+            </div>
+
+            <!-- Withdraw Form -->
+            <div id="withdraw_form" class="action-form hidden">
+                <form onsubmit="handleWithdraw(event)">
+                    <label for="withdraw-amount" class="block text-sm font-medium text-gray-700 mb-1">Withdraw Amount (₹)</label>
+                    <input type="number" id="withdraw-amount" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm" placeholder="e.g., 10000.00" min="1" step="0.01" required>
+                    <button type="submit" class="mt-4 w-full md:w-auto px-6 py-3 btn-login-primary text-white font-medium rounded-full transition duration-150">
+                        Confirm Withdrawal
+                    </button>
+                </form>
+            </div>
+
+            <!-- Transfer Form -->
+            <div id="transfer_form" class="action-form hidden">
+                <form onsubmit="handleTransfer(event)" class="space-y-4">
+                    <div>
+                        <label for="transfer-recipient" class="block text-sm font-medium text-gray-700 mb-1">Recipient Account Number</label>
+                        <input type="text" id="transfer-recipient" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm" placeholder="e.g., 1234" required pattern="\d{4}">
+                    </div>
+                    <div>
+                        <label for="transfer-amount" class="block text-sm font-medium text-gray-700 mb-1">Transfer Amount (₹)</label>
+                        <input type="number" id="transfer-amount" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm" placeholder="e.g., 25000.00" min="1" step="0.01" required>
+                    </div>
+                    <button type="submit" class="mt-4 w-full md:w-auto px-6 py-3 btn-login-primary text-white font-medium rounded-full transition duration-150">
+                        Send Transfer
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Apply Loan Form -->
+            <div id="apply_loan_form" class="action-form hidden">
+                <form onsubmit="handleApplyLoan(event)" class="space-y-4">
+                    <div>
+                        <label for="loan-amount" class="block text-sm font-medium text-gray-700 mb-1">Desired Loan Amount (₹)</label>
+                        <input type="number" id="loan-amount" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm" placeholder="e.g., 100000.00" min="10000" step="1000" required>
+                    </div>
+                    <div>
+                        <label for="loan-reason" class="block text-sm font-medium text-gray-700 mb-1">Reason for Loan</label>
+                        <textarea id="loan-reason" rows="3" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm" placeholder="Describe the purpose of the loan (e.g., home renovation, education fees)." required></textarea>
+                    </div>
+                    <button type="submit" class="mt-4 w-full md:w-auto px-6 py-3 btn-login-primary text-white font-medium rounded-full transition duration-150">
+                        Submit Loan Application
+                    </button>
+                </form>
+            </div>
+
+            <!-- Close Account Confirmation -->
+            <div id="close_account_form" class="action-form hidden">
+                <div class="bg-red-100 border-l-4 border-red-500 text-red-800 p-4 rounded-lg mb-6">
+                    <p class="font-bold">Irreversible Action Warning:</p>
+                    <p class="text-sm mt-1">This action will permanently close your account. Any remaining balance will be processed for transfer.</p>
+                </div>
+                <button onclick="handleCloseAccount()" class="w-full md:w-auto px-6 py-3 bg-red-600 text-white font-medium rounded-full hover:bg-red-700 transition duration-150">
+                    Confirm Account Closure
+                </button>
+            </div>
+
+             <!-- Check Balance Detail -->
+            <div id="check_balance_form" class="action-form hidden">
+                <p class="text-lg font-medium text-gray-700 mb-2">Your Current Balance:</p>
+                <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-lg">
+                    <p id="detail-balance" class="text-5xl font-extrabold mt-1">₹0.00</p>
+                    <p class="text-sm mt-2">This figure reflects your current liquid assets.</p>
+                </div>
+            </div>
+
+        </div>
+
+        
+
+        <!-- Simulated Footer Content -->
+        <div class="mt-12 pt-6 border-t border-gray-300">
+            <h3 class="text-xl font-semibold text-gray-700 mb-4">Account Summary</h3>
+            <div class="p-4 bg-white rounded-lg shadow-md border-l-4 border-gray-400">
+                <p class="text-sm text-gray-600">Total Available Balance (All Accounts):</p>
+                <p id="current-balance" class="text-3xl font-extrabold text-green-600">₹0.00</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript for Frontend Simulation -->
+    <script>
+        // --- Live Data and Utility Functions (integrated with server APIs) ---
+        const currentBalanceElement = document.getElementById('current-balance');
+        const detailBalanceElement = document.getElementById('detail-balance');
+        const messageArea = document.getElementById('message-area');
+        const actionButtons = document.querySelectorAll('.quick-link-btn');
+        const actionForms = document.querySelectorAll('.action-form');
+        const actionFormContainer = document.getElementById('action-form-container');
+        const actionAreaTitle = document.getElementById('action-area-title');
+
+        // The logged in account number is taken from localStorage (set by login.html)
+        const accountNumber = localStorage.getItem('accountNumber');
+        if (!accountNumber) {
+            // If not set, redirect to login
+            window.location.href = '/login.html';
+        }
+
+        // Format number to currency string (Indian Rupees - INR)
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR'
+            }).format(amount);
+        };
+
+        // Update all balance displays
+        const updateBalanceDisplay = async () => {
+            try{
+                const res = await fetch('/api/accounts/' + accountNumber);
+                const acc = await res.json();
+                const formattedBalance = formatCurrency(acc.balance || 0);
+                currentBalanceElement.textContent = formattedBalance;
+                detailBalanceElement.textContent = formattedBalance;
+            }catch(e){ console.warn('balance fetch failed',e); }
+        };
+
+        // Display a message in the message area
+        const displayMessage = (message, type = 'success') => {
+            messageArea.textContent = message;
+            messageArea.className = `mb-6 p-4 text-sm rounded-lg block shadow-md`;
+            
+            // Reset classes
+            messageArea.classList.remove('bg-green-100', 'border-green-400', 'text-green-700', 'bg-red-100', 'border-red-400', 'text-red-700', 'hidden', 'bg-yellow-100', 'border-yellow-400', 'text-yellow-700');
+
+            if (type === 'success') {
+                messageArea.classList.add('bg-green-100', 'border', 'border-green-400', 'text-green-700');
+            } else if (type === 'error') {
+                messageArea.classList.add('bg-red-100', 'border', 'border-red-400', 'text-red-700');
+            } else {
+                // Info/Warning
+                messageArea.classList.add('bg-yellow-100', 'border', 'border-yellow-400', 'text-yellow-700');
+            }
+        };
+
+        // --- Action Form Switching Logic ---
+        const showActionForm = (actionId, title) => {
+            // Hide all forms, deactivate all buttons
+            actionForms.forEach(form => form.classList.add('hidden'));
+            actionButtons.forEach(button => button.classList.remove('active'));
+
+            // Find the target form and activate the corresponding button
+            const targetForm = document.getElementById(`${actionId}_form`);
+            const targetButton = document.querySelector(`[data-action="${actionId}"]`);
+            
+            if (targetForm) {
+                actionFormContainer.classList.remove('hidden');
+                actionAreaTitle.classList.remove('hidden');
+                actionAreaTitle.textContent = title;
+                targetForm.classList.remove('hidden');
+            } else {
+                actionFormContainer.classList.add('hidden');
+                actionAreaTitle.classList.add('hidden');
+            }
+
+            if (targetButton) {
+                targetButton.classList.add('active');
+            }
+
+            // For 'Check Balance' action, update the detail display immediately
+            if (actionId === 'check_balance') {
+                 updateBalanceDisplay(); 
+            }
+
+            // Clear any previous message when switching actions
+            messageArea.classList.add('hidden');
+        };
+
+        // Attach event listeners to Quick Link buttons
+        actionButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const actionId = button.getAttribute('data-action');
+                const title = button.getAttribute('data-title');
+                showActionForm(actionId, title);
+            });
+        });
+
+        // --- Operation Handlers ---
+
+        const handleDeposit = async (event) => {
+            event.preventDefault();
+            const amountInput = document.getElementById('deposit-amount');
+            const amount = parseFloat(amountInput.value);
+            if (isNaN(amount) || amount <= 0) { displayMessage("Please enter a valid deposit amount.", 'error'); return; }
+            try{
+                const res = await fetch('/api/deposit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({account_number:accountNumber, amount})});
+                const j = await res.json(); if(!res.ok) throw j;
+                displayMessage(`Deposit successful. New balance: ${formatCurrency(j.balance)}`,'success');
+                amountInput.value=''; updateBalanceDisplay();
+            }catch(e){ displayMessage(e.message||'Deposit failed','error'); }
+        };
+
+        const handleWithdraw = async (event) => {
+            event.preventDefault();
+            const amountInput = document.getElementById('withdraw-amount');
+            const amount = parseFloat(amountInput.value);
+            if (isNaN(amount) || amount <= 0) { displayMessage("Please enter a valid withdrawal amount.", 'error'); return; }
+            try{
+                const res = await fetch('/api/withdraw',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({account_number:accountNumber, amount})});
+                const j = await res.json(); if(!res.ok) throw j;
+                displayMessage(`Withdrawal successful. New balance: ${formatCurrency(j.balance)}`,'success'); amountInput.value=''; updateBalanceDisplay();
+            }catch(e){ displayMessage(e.message||'Withdraw failed','error'); }
+        };
+
+        const handleTransfer = async (event) => {
+            event.preventDefault();
+            const amountInput = document.getElementById('transfer-amount');
+            const recipientInput = document.getElementById('transfer-recipient');
+            const amount = parseFloat(amountInput.value);
+            const recipient = recipientInput.value;
+            if (isNaN(amount) || amount <= 0) { displayMessage("Please enter a valid transfer amount.", 'error'); return; }
+            if (!recipient || !/^\d{4}$/.test(recipient)) { displayMessage("Please enter a valid 4-digit recipient account number.", 'error'); return; }
+            try{
+                const res = await fetch('/api/transfer',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({source:accountNumber, target:recipient, amount})});
+                const j = await res.json(); if(!res.ok) throw j;
+                displayMessage('Transfer completed','success'); amountInput.value=''; recipientInput.value=''; updateBalanceDisplay();
+            }catch(e){ displayMessage(e.message||'Transfer failed','error'); }
+        };
+
+        const handleApplyLoan = (event) => {
+            event.preventDefault();
+            const amountInput = document.getElementById('loan-amount');
+            const reasonInput = document.getElementById('loan-reason');
+            
+            const amount = parseFloat(amountInput.value);
+            const reason = reasonInput.value;
+
+            if (isNaN(amount) || amount < 10000) { 
+                displayMessage("Loan amount must be at least ₹10,000.", 'error');
+                return;
+            }
+            if (reason.length < 20) {
+                displayMessage("Please provide a more detailed reason for the loan (min 20 characters).", 'error');
+                return;
+            }
+
+            // Simulated approval logic
+            setTimeout(() => {
+                displayMessage(`Loan application for ${formatCurrency(amount)} submitted successfully. Status: Under Review.`, 'info');
+                amountInput.value = '';
+                reasonInput.value = '';
+                actionFormContainer.classList.add('hidden');
+                actionAreaTitle.classList.add('hidden');
+                actionButtons.forEach(button => button.classList.remove('active'));
+            }, 500);
+        };
+
+        const handleCloseAccount = async () => {
+            if(!confirm('Are you sure you want to close your account?')) return;
+            try{
+                const res = await fetch(`/api/accounts/${accountNumber}/close-user`, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({account_number:accountNumber})});
+                const j = await res.json(); if(!res.ok) throw j;
+                displayMessage('Account closed successfully','success');
+                // redirect to login
+                localStorage.removeItem('accountNumber'); setTimeout(()=>window.location.href='/login.html',1200);
+            }catch(e){ displayMessage(e.message||'Close failed','error'); }
+        };
+
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('user-id').textContent = accountNumber;
+            updateBalanceDisplay();
+            // wire admin and logout buttons
+            const adminBtn = document.getElementById('admin-button');
+            const logoutBtn = document.getElementById('logout-button');
+            if (adminBtn) adminBtn.addEventListener('click', ()=> window.location.href = '/accounts.html');
+            if (logoutBtn) logoutBtn.addEventListener('click', ()=> { localStorage.removeItem('accountNumber'); window.location.href = '/login.html'; });
+        });
+
+        // --- Admin Functions ---
+        // Admin UI moved to dedicated admin page (/admin.ejs)
+    </script>
+
+</body>
+</html>

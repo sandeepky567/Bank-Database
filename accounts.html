@@ -1,0 +1,178 @@
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>All Accounts</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{ --accent:#111827; --accent-2:#374151; }
+    .accent-text{ color:var(--accent-2); font-weight:600; }
+    .accent-btn{ background:var(--accent-2); }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 via-white to-gray-100 min-h-screen">
+  <nav class="bg-white shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+  <div class="font-bold text-lg accent-text">Yours Bank</div>
+        <div class="text-sm text-gray-600">Admin Console</div>
+      </div>
+      <div class="flex items-center space-x-2">
+        <button id="home-btn" class="px-3 py-1 rounded text-sm hover:bg-gray-100">Home</button>
+        <button id="logout-btn" class="px-3 py-1 rounded text-sm bg-gray-100 hover:bg-gray-200">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto mt-8 px-4">
+    <section class="bg-white p-6 rounded shadow mb-6">
+      <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-gray-800">All Bank Accounts</h1>
+        <div class="flex items-center space-x-3">
+          <!-- Search removed per user request -->
+        </div>
+      </div>
+
+      <div id="pin-area" class="mt-4">
+        <label class="block mb-2 text-sm text-gray-700">Enter Admin PIN to view accounts</label>
+        <div class="flex items-center">
+          <input id="admin-pin" type="password" class="p-2 border rounded w-48" />
+          <button id="view-btn" class="ml-3 px-3 py-2 accent-btn text-white rounded">View</button>
+          <p id="pin-msg" class="text-sm mt-0 ml-4 text-red-600 hidden">Invalid PIN</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="accounts-area" class="hidden bg-white p-4 rounded shadow">
+      <div class="overflow-auto">
+        <table class="w-full text-sm border-collapse table-auto">
+          <thead class="bg-gray-50 text-xs text-gray-600"><tr>
+            <th class="p-3 text-left">Account #</th>
+            <th class="p-3 text-left">Customer ID</th>
+            <th class="p-3 text-left">Name</th>
+            <th class="p-3 text-left">Type</th>
+            <th class="p-3 text-right">Balance</th>
+            <th class="p-3 text-left">Status</th>
+            <th class="p-3 text-left">Actions</th>
+          </tr></thead>
+          <tbody id="accounts-body" class="text-gray-700"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Elements
+    const pinInput = document.getElementById('admin-pin');
+    const pinMsg = document.getElementById('pin-msg');
+    const viewBtn = document.getElementById('view-btn');
+    const accountsArea = document.getElementById('accounts-area');
+    const accountsBody = document.getElementById('accounts-body');
+  // search input removed
+    const homeBtn = document.getElementById('home-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    let accountsCache = [];
+
+    // Navigation
+    homeBtn.addEventListener('click', () => { window.location.href = '/dashboard.html'; });
+    logoutBtn.addEventListener('click', () => { localStorage.removeItem('accountNumber'); window.location.href = '/login.html'; });
+
+  async function loadAccounts(pin){
+      try{
+        const res = await fetch('/api/admin/accounts', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ admin_pin: pin }) });
+        const data = await res.json();
+        if(!res.ok){
+          pinMsg.textContent = data.error || 'Invalid PIN';
+          pinMsg.classList.remove('hidden');
+          accountsArea.classList.add('hidden');
+          return;
+        }
+
+        accountsCache = data;
+        renderAccounts(accountsCache);
+        accountsArea.classList.remove('hidden');
+        pinMsg.classList.add('hidden');
+      }catch(err){
+        pinMsg.textContent = 'Server error';
+        pinMsg.classList.remove('hidden');
+        accountsArea.classList.add('hidden');
+      }
+    }
+
+    // Close-all UI removed per user request.
+
+    // Delegated handler for per-account Close buttons
+    accountsBody.addEventListener('click', async (ev) => {
+      const btn = ev.target.closest && ev.target.closest('.close-btn');
+      if (!btn) return;
+      const acc = btn.getAttribute('data-account');
+      if (!acc) return;
+      if (!confirm(`Permanently delete account ${acc}? This will remove its transactions.`)) return;
+      try{
+        btn.disabled = true;
+        btn.textContent = 'Closing...';
+        const res = await fetch(`/api/accounts/${acc}/close`, { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ account_number: acc }) });
+        const j = await res.json();
+        if (!res.ok) { alert(j.message || 'Failed to close account'); btn.disabled = false; btn.textContent = 'Close'; return; }
+        // remove row
+        const row = btn.closest('tr'); if (row) row.remove();
+        alert(`Account ${acc} deleted.`);
+      }catch(err){ console.error(err); alert('Server error'); btn.disabled = false; btn.textContent = 'Close'; }
+    });
+
+    function renderAccounts(list){
+      accountsBody.innerHTML = '';
+      if(!list || list.length === 0){
+        accountsBody.innerHTML = '<tr><td class="p-4 text-center text-gray-500" colspan="6">No accounts found</td></tr>';
+        return;
+      }
+
+        list.forEach((acc, idx)=>{
+        const tr = document.createElement('tr');
+        tr.className = idx % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+        const custId = (acc.customer_id || '').toString().slice(0,12);
+        tr.innerHTML = `
+          <td class="p-3 font-medium accent-text">${acc.account_number}</td>
+          <td class="p-3">${custId}</td>
+          <td class="p-3">${acc.name||'-'}</td>
+          <td class="p-3">${acc.account_type||'-'}</td>
+          <td class="p-3 text-right">₹${(acc.balance||0).toFixed(2)}</td>
+          <td class="p-3">${acc.status||'-'}</td>
+          <td class="p-3"><button class="close-btn px-3 py-1 bg-red-600 text-white rounded text-sm" data-account="${acc.account_number}">Close</button></td>
+        `;
+        accountsBody.appendChild(tr);
+      });
+
+      // Remove any element that shows the exact text '7259' (user requested)
+      removeElementsWithText('7259');
+    }
+
+    // Search removed — use the View button to reload full list
+
+    // Utility to remove elements that contain exactly the provided text
+    function removeElementsWithText(text){
+      if(!text) return;
+      const walker = document.createTreeWalker(accountsArea, NodeFilter.SHOW_ELEMENT, null, false);
+      const toRemove = [];
+      let node;
+      while(node = walker.nextNode()){
+        if(node.textContent && node.textContent.trim() === String(text)){
+          toRemove.push(node);
+        }
+      }
+      toRemove.forEach(n => n.remove());
+    }
+
+    viewBtn.addEventListener('click', ()=>{
+      const pin = pinInput.value;
+      loadAccounts(pin);
+    });
+  // refresh button removed; keep functionality via the View button or re-run loadAccounts(pin)
+
+    // Enter key triggers view
+    pinInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') loadAccounts(pinInput.value); });
+  </script>
+</body>
+</html>

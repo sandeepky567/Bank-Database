@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yours Bank - Minimal Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Minimalist color theme (centralized variables) */
+        :root{
+            --bg: #ffffff;           /* page background */
+            --panel: #fafafa;        /* left panel / card background */
+            --muted: #6b7280;        /* muted text */
+            --accent: #111827;       /* primary accent (deep slate) */
+            --accent-2: #374151;     /* secondary accent */
+            --focus: #9ca3af;        /* focus ring subtle */
+        }
+
+        /* Minimal Loading Spinner */
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spinner {
+            border: 2px solid rgba(0,0,0,0.08);
+            border-top-color: rgba(0,0,0,0.3);
+            border-radius: 50%;
+            width: 1rem;
+            height: 1rem;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--muted);
+            /* Make the page a column flex so footer stays at bottom and main content can flex */
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Layout container fills available space, avoid vertical scroll */
+        #main-layout { flex: 1; display:flex; align-items:stretch; overflow:hidden; min-height:0; }
+
+    /* Right card shadow and subtle border */
+    .login-panel{ box-shadow: 0 6px 18px rgba(16,24,40,0.06); border-left:1px solid rgba(15,23,42,0.03); background: var(--panel); overflow:hidden; }
+
+        /* Primary button uses deep slate (minimalist) */
+        .btn-login-primary{ background-color:var(--accent); color:#fff; transition: background .18s, transform .08s; }
+        .btn-login-primary:hover{ background-color:var(--accent-2); transform:translateY(-1px); }
+        .btn-login-primary:active{ transform:translateY(0); }
+
+        /* Accent link color (muted, minimalist) */
+        .text-apple-blue{ color:var(--accent); }
+        .text-apple-blue:hover{ color:var(--accent-2); }
+
+        /* left panel background utility */
+        .left-panel-bg{ background: var(--panel); }
+    </style>
+</head>
+<body class="bg-[#f5f5f7]">
+    <div id="main-layout" class="flex-col lg:flex-row">
+
+        <!-- LEFT SECTION: Welcome Message and Imagery (Minimal Light Background) -->
+        <div class="lg:w-3/5 p-8 lg:p-16 bg-white text-gray-800 flex flex-col justify-center relative min-h-[40vh] lg:min-h-screen border-r border-gray-100">
+            <header class="z-10">
+                <!-- Branding Mock-up -->
+                <div class="text-3xl font-bold mb-4 text-apple-blue">Yours Bank</div>
+                <h1 class="text-4xl lg:text-6xl font-extrabold leading-snug">
+                    <span class="text-gray-900">Sign in securely</span> and manage your finances.
+                </h1>
+                <p class="mt-4 text-gray-500 text-lg max-w-lg">
+                    A seamless and secure Net Banking experience designed for the modern world.
+                </p>
+            </header>
+            
+            <!-- Removed the large graphic placeholder for a cleaner look -->
+        </div>
+
+        <!-- RIGHT SECTION: Login Panel (White Card) -->
+        <div class="lg:w-2/5 flex items-center justify-center p-8 bg-white lg:min-h-screen login-panel">
+            <div class="w-full max-w-sm">
+
+                <header class="text-center mb-8 pb-4">
+                    <div class="flex items-center justify-center space-x-2 text-gray-700">
+                         <!-- Lock Icon for Banking Security -->
+                        <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <h2 class="text-2xl font-semibold text-gray-800">Internet Banking Login</h2>
+                    </div>
+                </header>
+
+                <!-- Message box adapted for light theme -->
+                <div id="message" class="mb-4 p-3 rounded-lg text-sm transition-all duration-300"></div>
+
+                <!-- Login Block (Toggled visibility) -->
+                <div id="login-block">
+                    <form id="login-form" class="space-y-6">
+                        
+                        <!-- Removed QR Code Toggle -->
+                        
+                        <!-- User ID Input -->
+                        <div>
+                            <label for="account-number" class="block text-sm font-medium text-gray-700 mb-1">
+                                User ID
+                            </label>
+                            <input
+                                id="account-number"
+                                type="text"
+                                maxlength="4"
+                                pattern="\d{4}"
+                                required
+                                placeholder="Enter 4-digit User ID"
+                                class="w-full p-3 border border-gray-300 rounded-lg text-base focus:ring-apple-blue focus:border-apple-blue transition duration-150 shadow-sm"
+                            />
+                        </div>
+
+                        <!-- Password Input -->
+                        <div>
+                            <label for="login-password" class="block text-sm font-medium text-gray-700 mb-1 flex justify-between">
+                                <span>Password</span>
+                                <a href="#" class="text-sm text-apple-blue hover:text-apple-blue">Forgot Password?</a>
+                            </label>
+                            <input
+                                id="login-password"
+                                type="password"
+                                required
+                                minlength="4"
+                                placeholder="Enter Password"
+                                class="w-full p-3 border border-gray-300 rounded-lg text-base focus:ring-apple-blue focus:border-apple-blue transition duration-150 shadow-sm"
+                            />
+                        </div>
+
+                        <!-- Removed Remember User ID & Start In Dropdown -->
+
+                        <!-- Login Button (Deep Charcoal) -->
+                        <button
+                            id="login-button"
+                            type="submit"
+                            class="w-full mt-8 flex items-center justify-center text-white font-semibold p-4 rounded-lg shadow-md transition duration-150 disabled:opacity-50 disabled:cursor-not-allowed btn-login-primary"
+                        >
+                            <span id="login-text">Sign In</span>
+                            <div id="login-spinner" class="spinner hidden ml-2"></div>
+                        </button>
+                        
+                        <!-- Trouble logging in? Link -->
+                        <p class="text-center mt-4 text-sm">
+                            <a href="#" class="text-apple-blue font-medium hover:text-apple-blue">Need help logging in?</a>
+                        </p>
+
+                        <hr class="my-8 border-gray-200" />
+
+                        <!-- Create Account button (Secondary style) -->
+                         <button
+                            id="to-create"
+                            type="button"
+                            class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold p-3 rounded-lg transition duration-150 shadow-sm"
+                        >
+                            Create New Account
+                        </button>
+                    </form>
+                </div>
+                <!-- End Login Block -->
+
+                <!-- Create Account Section (Toggled visibility) -->
+                <div id="create-section" class="hidden transition-all duration-300">
+                    <h2 class="font-bold text-xl text-gray-800 mb-6">Create New Account</h2>
+                    <form id="create-form" class="space-y-4">
+                        <input id="name" placeholder="Full name" required autocomplete="name" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm" />
+                        <input id="age" type="number" min="18" placeholder="Age (must be 18+)" required class="w-full p-3 border border-gray-300 rounded-lg shadow-sm" />
+                        <select id="type" class="w-full p-3 border border-gray-300 rounded-lg bg-white appearance-none shadow-sm text-gray-700">
+                            <option value="" disabled selected class="text-gray-400">Select Account Type</option>
+                            <option value="Savings">Savings Account</option>
+                            <option value="Checking">Checking Account</option>
+                        </select>
+                        <div>
+                            <label for="initial" class="block text-sm font-medium text-gray-700 mb-1">
+                                Initial Deposit (USD)
+                            </label>
+                            <input id="initial" type="number" min="0" step="0.01" value="0.00" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm" />
+                        </div>
+                            <div>
+                                <label for="create-password" class="block text-sm font-medium text-gray-700 mb-1">Password (min 4 chars)</label>
+                                <input id="create-password" type="password" placeholder="Password (min 4 chars)" required minlength="4" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm" />
+                            </div>
+
+                        <div class="flex gap-4 pt-4">
+                            <!-- Create Button (Use subtle blue accent) -->
+                            <button
+                                id="create-button"
+                                type="submit"
+                                class="flex-1 flex items-center justify-center text-white font-semibold p-3 rounded-lg shadow-md transition duration-150 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-[1.005] bg-apple-blue hover:bg-[#0066cc]"
+                                style="--tw-bg-opacity: 1; background-color: #007aff;"
+                            >
+                                <span id="create-text">Create Account</span>
+                                <div id="create-spinner" class="spinner hidden ml-2"></div>
+                            </button>
+                            <!-- Cancel Button (Secondary style) -->
+                            <button
+                                id="cancel-create"
+                                type="button"
+                                class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold p-3 rounded-lg transition duration-150 shadow-sm"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <!-- End Create Account Section -->
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- Footer Notice (Minimalistic) -->
+    <div class="bg-white p-6 text-sm text-gray-500 border-t border-gray-200">
+        <h3 class="font-semibold mb-3 text-gray-800">Important Information</h3>
+        <ul class="list-disc list-inside space-y-2 ml-4">
+            <li>For secure transactions, always ensure you are on the official Yours Bank domain.</li>
+            <li>Protect your User ID and Password. Yours Bank will never ask for them via email or phone.</li>
+        </ul>
+    </div>
+
+
+    <script>
+        // --- Utility Functions and DOM Element References ---
+        const $ = id => document.getElementById(id);
+        const loginForm = $('login-form');
+        const createForm = $('create-form');
+        const createSection = $('create-section');
+        const loginBlock = $('login-block');
+    const accountNumberInput = $('account-number');
+    const passwordInput = $('login-password'); 
+        const loginButton = $('login-button');
+        const createButton = $('create-button');
+
+        /**
+         * Displays a message with dynamic styling.
+         * @param {string} t - The message text.
+         * @param {'success'|'error'|'info'|''} type - The type of message.
+         */
+        const msg = (t, type = '') => {
+            const el = $('message');
+            el.textContent = t;
+            el.className = 'mb-4 p-3 rounded-lg text-sm transition-all duration-300 border'; // Reset classes
+
+            switch (type) {
+                case 'error':
+                    // Light theme error style
+                    el.classList.add('bg-red-50', 'text-red-700', 'border-red-300');
+                    break;
+                case 'success':
+                    // Light theme success style
+                    el.classList.add('bg-green-50', 'text-green-700', 'border-green-300');
+                    break;
+                case 'info':
+                    // Light theme info style
+                    el.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-300');
+                    break;
+                default:
+                    el.classList.remove('p-3', 'rounded-lg', 'border'); // Clear styling for no message
+                    el.textContent = '';
+            }
+        };
+
+        /**
+         * Sets the loading state for a button.
+         * @param {HTMLElement} button - The button element.
+         * @param {string} textId - The ID of the span holding the button text.
+         * @param {string} spinnerId - The ID of the spinner element.
+         * @param {boolean} isLoading - Whether the button is in a loading state.
+         * @param {string} originalText - The original text of the button.
+         */
+        const setLoading = (button, textId, spinnerId, isLoading, originalText) => {
+            const textEl = $(textId);
+            const spinnerEl = $(spinnerId);
+            button.disabled = isLoading;
+            if (isLoading) {
+                textEl.textContent = 'Signing in...'; // Updated text for Apple theme
+                spinnerEl.classList.remove('hidden');
+                button.classList.add('flex-row'); 
+            } else {
+                textEl.textContent = originalText;
+                spinnerEl.classList.add('hidden');
+            }
+        };
+
+        // --- Event Listeners for UI State Management ---
+
+        $('to-create').addEventListener('click', () => {
+            loginBlock.classList.add('hidden'); 
+            createSection.classList.remove('hidden');
+            msg('', 'info'); 
+        });
+
+        $('cancel-create').addEventListener('click', () => {
+            loginBlock.classList.remove('hidden');
+            createSection.classList.add('hidden');
+            createForm.reset(); 
+            msg('', 'info'); 
+        });
+
+        // --- Login Handler ---
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userId = accountNumberInput.value.trim();
+            const password = passwordInput.value;
+            if (!/^[0-9]{4}$/.test(userId)) { msg('Enter a 4-digit User ID', 'error'); return; }
+            if (!password || password.length < 4) { msg('Password required (min 4 chars)', 'error'); return; }
+            setLoading(loginButton, 'login-text', 'login-spinner', true, 'Sign In');
+            msg('Authenticating...', 'info');
+            try {
+                const res = await fetch('/api/login', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ account_number: userId, password }) });
+                const j = await res.json();
+                if (!res.ok) { msg(j.message || 'Login failed', 'error'); return; }
+                // store accountNumber and redirect
+                localStorage.setItem('accountNumber', j.account_number);
+                msg('Login successful, redirecting...', 'success');
+                setTimeout(()=> location.href = '/dashboard.html', 600);
+            } catch (err) {
+                console.error('Login error:', err); msg('Network error', 'error');
+            } finally { setLoading(loginButton, 'login-text', 'login-spinner', false, 'Sign In'); }
+        });
+
+        // --- Create Account Handler ---
+        createForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = $('name').value.trim();
+            const pw = $('create-password').value;
+            const age = parseInt($('age').value, 10);
+            const type = $('type').value;
+            
+            if (type === "") { msg('Please select an account type.', 'error'); return; }
+
+            let initial;
+            try {
+                initial = parseFloat($('initial').value) || 0.00;
+            } catch {
+                initial = 0.00;
+            }
+
+            // Basic Client-side Validation Check
+            if (name.length < 3) { msg('Name must be at least 3 characters long.', 'error'); return; }
+            if (age < 18 || isNaN(age)) { msg('You must be 18 or older to create an account.', 'error'); return; }
+            if (initial < 0) { msg('Initial deposit cannot be negative.', 'error'); return; }
+
+            setLoading(createButton, 'create-text', 'create-spinner', true, 'Create Account');
+            msg('Processing new account application...', 'info');
+
+            try {
+                const res = await fetch('/api/create-account', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ name, age, account_type: type, initial_balance: initial, password: pw }) });
+                const j = await res.json();
+                if (!res.ok) { msg(j.message || 'Create failed', 'error'); return; }
+                msg(`Account created successfully! Your User ID is: ${j.account_number}.`, 'success');
+                createForm.reset(); createSection.classList.add('hidden'); loginBlock.classList.remove('hidden'); accountNumberInput.value = j.account_number; passwordInput.value = ''; accountNumberInput.focus();
+
+            } catch (err) {
+                console.error('Creation error:', err);
+                msg('Application failed. Network error or server unreachable during creation.', 'error');
+            } finally {
+                setLoading(createButton, 'create-text', 'create-spinner', false, 'Create Account');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Node
+node_modules/
+
+# dotenv
+.env
+
+# Build output
+client/dist/
+
+# Logs
+logs
+*.log
+npm-debug.log*
